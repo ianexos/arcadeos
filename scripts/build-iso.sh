@@ -205,7 +205,7 @@ EOF
 
 cat > "$CHROOT/etc/arcadeos/sway.config" <<'EOF'
 font pango:Noto Sans 12
-output * bg #07080c solid_color
+output * bg #140a24 solid_color
 default_border none
 default_floating_border none
 titlebar_padding 0

@@ -1,8 +1,12 @@
 #!/bin/sh
 # ArcadeOS session: GPU optional.
 # Intel (i915), AMD (amdgpu), any Mesa device — or CPU pixman/llvmpipe if none.
+# VirtualBox's vboxvideo card exists but Sway stays black on it, so that VM
+# always uses the CPU renderer.
 export XDG_SESSION_TYPE=wayland
 export XDG_CURRENT_DESKTOP=sway
+export WLR_NO_HARDWARE_CURSORS=1
+export WLR_DRM_NO_MODIFIERS=1
 CONF=/etc/arcadeos/sway.config
 LOG=/tmp/arcadeos-session.log
 
@@ -14,12 +18,28 @@ software() {
   echo "arcadeos-session: CPU renderer (no GPU required)" >>"$LOG"
 }
 
+is_virtualbox() {
+  vendor=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)
+  product=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
+  echo "$vendor $product" | grep -qiE 'virtualbox|innotek' && return 0
+  for d in /sys/class/drm/card*; do
+    [ -e "$d/device/driver" ] || continue
+    drv=$(basename "$(readlink -f "$d/device/driver")")
+    [ "$drv" = "vboxvideo" ] && return 0
+  done
+  return 1
+}
+
 need_software=0
 if grep -qw arcadeos.software /proc/cmdline 2>/dev/null; then
   need_software=1
 fi
 if ! ls /dev/dri/card* >/dev/null 2>&1; then
   need_software=1
+fi
+if is_virtualbox; then
+  need_software=1
+  echo "arcadeos-session: VirtualBox detected" >>"$LOG"
 fi
 
 if [ "$need_software" = 1 ]; then

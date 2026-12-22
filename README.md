@@ -32,7 +32,7 @@ Le boot par défaut est un **live RAM**. ArcadeOS :
 - ne monte **pas** l’EFI Windows
 - écrit uniquement sur un overlay **tmpfs** (RAM) + la clé si tu l’utilises comme média live
 
-L’image **1.8.1** démarrait le noyau HWE 7.0. Il plante (VirtualBox : `IO-APIC + timer doesn't work`). **1.8.2** démarre le noyau 6.8, avec `noapic` sur la première ligne du menu, sans écran splash : tu vois le texte du boot, puis le launcher.
+**1.8.3** : après le noyau, VirtualBox a une fausse carte graphique. Sway restait noir. La session détecte VirtualBox et affiche le launcher avec le rendu CPU.
 
 1. **ArcadeOS — clé USB (disque dur intact)** — défaut sur un vrai PC, tout en RAM
 2. **VirtualBox** — `noapic`, pour la machine virtuelle
